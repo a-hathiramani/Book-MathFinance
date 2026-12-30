@@ -108,22 +108,27 @@ jobs:
                   continue
 
               try:
-                  lines = path.read_text(
+                  content = path.read_text(
                       encoding="utf-8",
                       errors="replace"
-                  ).splitlines()
+                  )
               except OSError:
                   continue
 
-              for i, line in enumerate(lines):
-                  if "W_T^2" in line or "\x0c" in line:
-                      print(f"\nFILE: {path}")
-                      print(f"LINE: {i+1}")
+              position = content.find("\x0c")
 
-                      for j in range(max(0, i-3), min(len(lines), i+4)):
-                          print(f"{j+1}: {lines[j]!r}")
+              if position != -1:
+                  print(f"\nFORM-FEED FOUND IN: {path}")
+                  print(f"Character position: {position}")
+                  print(repr(content[max(0, position-100):position+150]))
+
+              position = content.find("W_T^2")
+
+              if position != -1:
+                  print(f"\nW_T^2 FOUND IN: {path}")
+                  print(repr(content[max(0, position-100):position+150]))
           PY
-
+          
       - name: Upload generated PDFs
         if: success()
         uses: actions/upload-artifact@v6
