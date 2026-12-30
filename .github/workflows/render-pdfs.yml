@@ -42,6 +42,16 @@ jobs:
               --output-dir pdf_output
           done
 
+            - name: Save LaTeX diagnostic files
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: latex-debug-files
+          path: |
+            index.tex
+            index.log
+          if-no-files-found: ignore
+      
       - name: Upload PDFs
         uses: actions/upload-artifact@v4
         with:
