@@ -65,6 +65,27 @@ jobs:
           print(f"Total replacements: {count}")
           PY
       
+      # Fix corrupted LaTeX commands
+      - name: Fix corrupted LaTeX
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          total = 0
+
+          for path in Path("chapters").rglob("*.qmd"):
+              content = path.read_text(encoding="utf-8")
+
+              count = content.count("\x0crac")
+              if count:
+                  content = content.replace("\x0crac", r"\frac")
+                  path.write_text(content, encoding="utf-8")
+                  print(f"Fixed {count} occurrence(s): {path}")
+                  total += count
+
+          print(f"Total corrupted commands fixed: {total}")
+          PY
+      
       # 6. Render all Quarto files
       - name: Render all chapters
         shell: bash
