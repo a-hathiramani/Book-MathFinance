@@ -509,7 +509,7 @@ we obtain
 
 $$
 \int_0^T W_t\,dW_t
-=rac12(W_T^2-T).
+=\frac12(W_T^2-T).
 $$
 
 ::: {.warning}
