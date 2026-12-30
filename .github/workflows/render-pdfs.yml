@@ -56,7 +56,7 @@ jobs:
                   text = text.replace("\x0crac", r"\frac")
 
                   # Replace obsolete bold-face math syntax
-                  text = text.replace(r"{\bf ", r"{\mathbf{")
+                  text = text.replace(r"{\bf 1}", r"\mathbf{1}")
 
                   if text != original:
                       path.write_text(text, encoding="utf-8")
