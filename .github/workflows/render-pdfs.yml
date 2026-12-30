@@ -1,0 +1,39 @@
+
+name: Render all chapters to PDF
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install TinyTeX
+        run: quarto install tinytex
+
+      - name: Render all chapters
+        shell: bash
+        run: |
+          mkdir -p pdf_output
+
+          find chapters -type f -name "*.qmd" -print0 |
+          while IFS= read -r -d '' file; do
+            echo "Rendering $file"
+            quarto render "$file" \
+              --to pdf \
+              --output-dir pdf_output
+          done
+
+      - name: Upload PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mathematical-finance-pdfs
+          path: pdf_output/*.pdf
+          if-no-files-found: error
