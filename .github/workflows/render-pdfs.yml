@@ -38,7 +38,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
 
-          folders = [Path("chapters")]
+          folders = [Path(".")]
           extensions = {".qmd", ".md", ".tex"}
 
           for folder in folders:
