@@ -34,6 +34,37 @@ jobs:
       - name: Install TinyTeX
         run: quarto install tinytex
 
+      # Fix legacy LaTeX bold indicator notation
+      - name: Fix legacy LaTeX commands
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          extensions = {".qmd", ".md", ".tex"}
+          pattern = re.compile(r'\{\s*\\bf\s*1\s*\}')
+
+          count = 0
+
+          for path in Path(".").rglob("*"):
+              if path.is_file() and path.suffix in extensions:
+                  try:
+                      content = path.read_text(encoding="utf-8")
+                      updated, changes = pattern.subn(
+                          r'{\\mathbf{1}}', content
+                      )
+
+                      if changes:
+                          path.write_text(updated, encoding="utf-8")
+                          print(f"Fixed {changes} occurrence(s) in {path}")
+                          count += changes
+
+                  except UnicodeDecodeError:
+                      pass
+
+          print(f"Total replacements: {count}")
+          PY
+      
       # 6. Render all Quarto files
       - name: Render all chapters
         shell: bash
