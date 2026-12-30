@@ -86,6 +86,35 @@ jobs:
           print(f"Total corrupted commands fixed: {total}")
           PY
       
+      - name: Diagnose corrupted source files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          extensions = {".qmd", ".md", ".tex", ".ipynb"}
+          found = 0
+
+          for path in Path(".").rglob("*"):
+              if not path.is_file() or path.suffix not in extensions:
+                  continue
+
+              if ".git" in path.parts or ".quarto" in path.parts:
+                  continue
+
+              try:
+                  content = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+
+              for number, line in enumerate(content.splitlines(), 1):
+                  if "\x0c" in line:
+                      print(f"FOUND: {path}, line {number}")
+                      print(f"CONTENT: {line!r}")
+                      found += 1
+
+          print(f"TOTAL FORM-FEED CHARACTERS: {found}")
+          PY
+      
       # 6. Render all Quarto files
       - name: Render all chapters
         shell: bash
