@@ -15,6 +15,17 @@ jobs:
       - name: Install Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install jupyter ipykernel
+          python -m pip install numpy pandas scipy matplotlib plotly
+
       - name: Install TinyTeX
         run: quarto install tinytex
 
